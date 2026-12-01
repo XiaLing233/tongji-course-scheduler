@@ -23,6 +23,10 @@
                         <a-menu-item key="excel" @click="helpExcel">
                             <p>辅助选课的 xls 文件</p>
                         </a-menu-item>
+                        <a-menu-item key="ics" :disabled="!canExportIcs" @click="openIcsExport">
+                            <span>日历文件 (.ics)</span>
+                            <span v-if="!canExportIcs" class="ml-2 text-xs">{{ icsCalendarSupportHint }}</span>
+                        </a-menu-item>
                         </a-menu>
                     </template>
                     <a-button>
@@ -107,13 +111,16 @@
             </div>
         </div>
     </a-layout-header>
+    <IcsExportModal v-model:open="icsExportOpen" />
 </template>
 
 <script lang="ts">
 import { DashboardOutlined, ExportOutlined, GithubOutlined, HeartOutlined, LinkOutlined, OrderedListOutlined, ReadOutlined, SyncOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue';
 import { codesToJsonForCSV, jsonToCSV, downloadCSV } from '@/utils/csvRelated';
 import { codesToJsonForXLS, jsonToXLS, downloadXLS } from '@/utils/xlsRelated';
-import { errorNotify, successNotify } from '@/utils/notify';
+import { ICS_CALENDAR_SUPPORT_HINT, supportsIcsExport } from '@/utils/icsRelated';
+import { errorNotify, successNotify, warningNotify } from '@/utils/notify';
+import IcsExportModal from './IcsExportModal.vue';
 import { Modal } from 'ant-design-vue';
 import { createVNode } from 'vue';
 import {
@@ -135,9 +142,32 @@ export default {
         OrderedListOutlined,
         ReadOutlined,
         LinkOutlined,
-        SyncOutlined
+        SyncOutlined,
+        IcsExportModal
+    },
+    data() {
+        return {
+            icsExportOpen: false,
+            icsCalendarSupportHint: ICS_CALENDAR_SUPPORT_HINT
+        };
+    },
+    computed: {
+        canExportIcs(): boolean {
+            return supportsIcsExport(this.$store.state.majorSelected.calendarId);
+        }
     },
     methods: {
+        openIcsExport() {
+            if (!this.canExportIcs) {
+                warningNotify(ICS_CALENDAR_SUPPORT_HINT);
+                return;
+            }
+            if (this.$store.state.commonLists.selectedCourses.length === 0) {
+                warningNotify('暂无已保存课程，请先保存课表后再导出');
+                return;
+            }
+            this.icsExportOpen = true;
+        },
         async syncData() {
             try {
                 // 获取当前的stagedCourses和selectedCourses
