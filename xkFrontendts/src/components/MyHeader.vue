@@ -15,7 +15,7 @@
                     <template #overlay>
                         <a-menu class="text-center">
                         <a-menu-item key="wakeUp" @click="wakeUpCSV">
-                            <div class="flex flex-row space-x-2 items-center">
+                            <div class="flex flex-row space-x-2 items-center justify-center">
                                 <p>WakeUp 课程表支持的 csv 格式</p>
                                 <p><a href="https://www.wakeup.fun/" target="_blank" @click.stop>[官网]</a></p>
                             </div>
@@ -24,7 +24,7 @@
                             <p>辅助选课的 xls 文件</p>
                         </a-menu-item>
                         <a-menu-item key="ics" :disabled="!canExportIcs" @click="openIcsExport">
-                            <span>日历文件 (.ics)</span>
+                            <p>日历文件 (.ics)</p>
                             <span v-if="!canExportIcs" class="ml-2 text-xs">{{ icsCalendarSupportHint }}</span>
                         </a-menu-item>
                         </a-menu>
